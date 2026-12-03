@@ -1,0 +1,174 @@
+[
+  {
+    "placeId": "place-school-1",
+    "terminalId": "term-school-1",
+    "category": "school",
+    "title": "Школа № 26",
+    "address": "ул. Ярославского, 21, Якутск",
+    "longitude": 129.740102,
+    "latitude": 62.027992,
+    "terminalStatus": "available",
+    "provenance": "confirmed",
+    "regionId": "yakutsk",
+    "badgeId": "badge-school-lunch",
+    "outfitId": null,
+    "rewardRule": {
+      "kind": "first_purchase",
+      "badgeId": "badge-school-lunch",
+      "unlockItemIds": [],
+      "unlockTitle": "Оплата в школе прошла! Значок «Школьный обед»"
+    },
+    "rewardPreview": "Значок «Школьный обед»",
+    "qualifyingAction": "Оплата улыбкой",
+    "directionsUrl": "https://2gis.ru/yakutsk/firm/7037402698762895"
+  },
+  {
+    "placeId": "place-park-1",
+    "terminalId": "term-park-1",
+    "category": "park",
+    "title": "Парк аттракционов",
+    "address": "ул. Лермонтова, 64/2, Якутск (у стадиона «Туймаада»)",
+    "longitude": 129.71245,
+    "latitude": 62.036436,
+    "terminalStatus": "available",
+    "provenance": "confirmed",
+    "regionId": "yakutsk",
+    "badgeId": "badge-ride-fan",
+    "outfitId": "outfit-carousel-jacket",
+    "rewardRule": {
+      "kind": "verified_visit",
+      "badgeId": "badge-ride-fan",
+      "unlockItemIds": [
+        "outfit-carousel-jacket",
+        "accessory-ferris-cap"
+      ],
+      "unlockTitle": "Новый образ «Карусель»"
+    },
+    "rewardPreview": "Значок «Любитель аттракционов», куртка и кепка",
+    "qualifyingAction": "Отметка посещения",
+    "directionsUrl": "https://2gis.ru/yakutsk/firm/7037402698753154"
+  },
+  {
+    "placeId": "place-museum-1",
+    "terminalId": "term-museum-1",
+    "category": "museum",
+    "title": "Музей истории Якутии",
+    "address": "пр. Ленина, 5/2, Якутск",
+    "longitude": 129.74635,
+    "latitude": 62.03048,
+    "terminalStatus": "available",
+    "provenance": "confirmed",
+    "regionId": "yakutsk",
+    "badgeId": "badge-young-explorer",
+    "outfitId": "outfit-museum-vest",
+    "rewardRule": {
+      "kind": "verified_visit",
+      "badgeId": "badge-young-explorer",
+      "unlockItemIds": [
+        "outfit-museum-vest",
+        "accessory-museum-badge"
+      ],
+      "unlockTitle": "Новый образ «Юный исследователь»"
+    },
+    "rewardPreview": "Значок «Юный исследователь» и музейный костюм",
+    "qualifyingAction": "Отметка посещения",
+    "directionsUrl": "https://2gis.ru/yakutsk/geo/129.74635%2C62.03048"
+  },
+  {
+    "placeId": "place-cinema-1",
+    "terminalId": "term-cinema-1",
+    "category": "cinema",
+    "title": "Кинотеатр «Центральный»",
+    "address": "пр. Ленина, 12, Якутск",
+    "longitude": 129.738414,
+    "latitude": 62.031065,
+    "terminalStatus": "available",
+    "provenance": "confirmed",
+    "regionId": "yakutsk",
+    "badgeId": "badge-cinema-fan",
+    "outfitId": "outfit-cinema-jacket",
+    "rewardRule": {
+      "kind": "first_purchase",
+      "badgeId": "badge-cinema-fan",
+      "unlockItemIds": [
+        "outfit-cinema-jacket",
+        "accessory-star-bowtie"
+      ],
+      "unlockTitle": "Новый образ «Киноман»"
+    },
+    "rewardPreview": "Значок «Киноман», пиджак и бабочка",
+    "qualifyingAction": "Оплата улыбкой",
+    "directionsUrl": "https://2gis.ru/yakutsk/geo/129.738414%2C62.031065"
+  },
+  {
+    "placeId": "place-kyo-1",
+    "terminalId": "term-kyo-1",
+    "category": "shop",
+    "title": "Кио",
+    "address": "ул. Ярославского, 19, Якутск",
+    "longitude": 129.73633,
+    "latitude": 62.02774,
+    "terminalStatus": "available",
+    "provenance": "demo",
+    "regionId": "yakutsk",
+    "badgeId": "badge-anime-fan",
+    "outfitId": "outfit-shinobi-cloak",
+    "rewardRule": {
+      "kind": "first_purchase",
+      "badgeId": "badge-anime-fan",
+      "unlockItemIds": [
+        "outfit-shinobi-cloak",
+        "accessory-fox-mask"
+      ],
+      "unlockTitle": "Новый образ от магазина"
+    },
+    "rewardPreview": "Плащ шиноби и лисья маска",
+    "qualifyingAction": "Оплата улыбкой",
+    "directionsUrl": "https://2gis.ru/yakutsk/firm/7037402698770502"
+  },
+  {
+    "placeId": "place-partner-cafe",
+    "terminalId": "term-partner-cafe",
+    "category": "cafe",
+    "title": "Traveler’s Coffee",
+    "address": "пр. Ленина, 6/1, Якутск",
+    "longitude": 129.74715,
+    "latitude": 62.03312,
+    "terminalStatus": "available",
+    "provenance": "demo",
+    "regionId": "yakutsk",
+    "badgeId": "badge-young-barista",
+    "outfitId": "outfit-barista-apron",
+    "rewardRule": {
+      "kind": "first_purchase",
+      "badgeId": "badge-young-barista",
+      "unlockItemIds": [
+        "outfit-barista-apron",
+        "accessory-barista-beret"
+      ],
+      "unlockTitle": "Новый образ «Бариста»"
+    },
+    "rewardPreview": "Значок «Юный бариста», фартук и берет",
+    "qualifyingAction": "Оплата улыбкой",
+    "directionsUrl": "https://2gis.ru/yakutsk/firm/70000001007298644"
+  },
+  {
+    "placeId": "place-demo-mall-1",
+    "terminalId": "term-demo-mall-1",
+    "category": "entertainment",
+    "title": "Центр «Улыбка Plaza»",
+    "address": "Якутск",
+    "longitude": 129.7285,
+    "latitude": 62.0352,
+    "terminalStatus": "maintenance",
+    "provenance": "demo",
+    "regionId": "yakutsk",
+    "badgeId": null,
+    "outfitId": null,
+    "rewardRule": {
+      "kind": "none"
+    },
+    "rewardPreview": "Скоро здесь будут награды",
+    "qualifyingAction": "Недоступно"
+  }
+]

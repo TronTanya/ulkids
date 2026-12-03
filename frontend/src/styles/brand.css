@@ -1,0 +1,908 @@
+/**
+ * «Улыбка» brand layer.
+ * Applies the brandbook from the Figma team library (palette, Rubik/Comfortaa,
+ * logo, nav, soft lavender cards, glossy green buttons, status bars, tiles).
+ * Loaded after App.css so it wins over legacy screen styles.
+ * Where the brandbook is silent, a clean Sber-like green style is used.
+ */
+
+/* —— Shell —— */
+.app-shell {
+  background:
+    radial-gradient(ellipse 90% 40% at 10% -6%, rgba(0, 172, 237, 0.22), transparent 60%),
+    radial-gradient(ellipse 70% 36% at 100% 6%, rgba(139, 108, 246, 0.16), transparent 55%),
+    linear-gradient(180deg, #e3f1ff 0%, #ecf3fe 45%, #f1efff 100%);
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+
+.app-shell::before {
+  display: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* —— Header: logo mark + wordmark —— */
+.app-header {
+  min-height: 56px;
+}
+
+.app-header__logo {
+  width: 40px;
+  height: auto;
+  filter: none;
+}
+
+.app-header__title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #171b26;
+}
+
+.app-header__avatar {
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+}
+
+.app-header__avatar-face {
+  width: 36px;
+  height: 36px;
+  background: var(--color-green-soft);
+  color: var(--color-green-deep);
+}
+
+/* —— Bottom navigation (brandbook nav set) —— */
+.bottom-nav {
+  align-items: center;
+  gap: 0;
+  min-height: 68px;
+  margin: 0 8px calc(8px + var(--safe-bottom));
+  padding: 6px 4px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f3ff 100%);
+  border: 1px solid #fff;
+  box-shadow:
+    0 -2px 18px rgba(96, 92, 168, 0.12),
+    0 8px 22px rgba(96, 92, 168, 0.16);
+}
+
+.bottom-nav__item {
+  gap: 4px;
+  min-height: 52px;
+  border-radius: 20px;
+  color: #6e7191;
+}
+
+.bottom-nav__item.is-active {
+  color: var(--color-green);
+  background: transparent;
+}
+
+.bottom-nav__icon {
+  width: 26px;
+  height: 26px;
+}
+
+.bottom-nav__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bottom-nav__item.is-active .bottom-nav__icon {
+  filter: drop-shadow(0 0 6px rgba(43, 224, 79, 0.55));
+}
+
+.bottom-nav__label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.bottom-nav__item.is-active .bottom-nav__label {
+  font-weight: 600;
+}
+
+/* —— Buttons: glossy brand green pill —— */
+.brand-btn,
+.ui-btn,
+.dialog-btn--primary {
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: var(--gradient-brand);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0;
+  box-shadow: var(--shadow-brand);
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  transition: transform 160ms var(--ease-spring), box-shadow 160ms ease;
+}
+
+.brand-btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 3px 8px rgba(13, 179, 52, 0.28);
+}
+
+.brand-btn:focus-visible {
+  outline: 2px solid var(--color-green-deep);
+  outline-offset: 2px;
+}
+
+.ui-btn--ghost,
+.ui-btn--secondary,
+.dialog-btn:not(.dialog-btn--primary) {
+  background: #e4fae6;
+  color: var(--color-green-deep);
+  border: 1px solid rgba(18, 195, 58, 0.18);
+  box-shadow: none;
+}
+
+.dialog-btn {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.dialog-btn:disabled,
+.ui-btn:disabled {
+  background: #e3e4ee;
+  color: #9a9cb3;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* —— Cards: soft white → lavender —— */
+.ui-card,
+.settings-card,
+.profile-card,
+.placeholder-card {
+  background: var(--gradient-card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.modal__panel {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f5ff 100%);
+  border-radius: 28px;
+  box-shadow: 0 24px 48px rgba(51, 63, 71, 0.22);
+}
+
+.modal__backdrop {
+  background: rgba(51, 63, 71, 0.42);
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* —— Progress bars & toggles in Sber-like green —— */
+.ui-progress__track {
+  background: #e4e6f2;
+}
+
+.ui-progress__fill {
+  background: var(--gradient-brand);
+}
+
+.settings-toggle.is-on {
+  background: var(--color-green);
+}
+
+.shop-tabs button.is-active {
+  background: var(--gradient-brand);
+  color: #fff;
+}
+
+/* —— Accent font for friendly copy —— */
+.dialog-lead,
+.onboarding__text {
+  font-family: var(--font-accent);
+}
+
+/* —— Onboarding —— */
+.onboarding__logo {
+  width: min(62%, 240px);
+  height: auto;
+  margin: 8px auto 20px;
+}
+
+.onboarding__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #171b26;
+}
+
+/* —— Profile / Achievements / Map in brand style —— */
+.profile-header__logo img {
+  width: 36px;
+  height: auto;
+  display: block;
+}
+
+.profile-header__logo {
+  filter: none;
+  background: none;
+}
+
+.profile-header__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #171b26;
+}
+
+.rewards-banner,
+.rewards-balance__chip,
+.rewards-progress-card,
+.reward-card,
+.bonus-card,
+.rewards-full-item {
+  background: var(--gradient-card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-soft);
+}
+
+.rewards-banner {
+  border-radius: var(--radius-card);
+}
+
+.rewards-balance__gift,
+.rewards-btn:not(.rewards-btn--ghost) {
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+
+.rewards-progress-card__bar,
+.rewards-xp__bar {
+  background: #e4e6f2;
+}
+
+.rewards-link-btn {
+  color: var(--color-green-deep);
+  font-weight: 500;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* —— Level card (Figma level_progress) —— */
+.level-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.level-card__icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.level-card__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.level-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.level-card__top strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: #171b26;
+}
+
+.level-card__top span,
+.level-card__hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.level-card__hint {
+  margin: 0;
+}
+
+.level-card__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e4e6f2;
+  overflow: hidden;
+}
+
+.level-card__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+}
+
+/* —— Rewards (Figma achievement cards) —— */
+.rewards-banner__cup {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  margin: 0 0 4px;
+}
+
+.rewards-balance__icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.rewards-balance__gift {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.rewards-balance__gift img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.rewards-featured__grid {
+  gap: 12px;
+}
+
+.reward-card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 12px 14px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1efff 100%);
+}
+
+.reward-card.is-locked {
+  opacity: 1;
+}
+
+.reward-card__art,
+.rewards-full-item__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.reward-art--medal {
+  width: 120px;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+}
+
+.reward-card.is-locked .reward-art,
+.rewards-full-item .reward-art {
+  filter: saturate(0.85);
+}
+
+.reward-art--icon {
+  width: 104px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ece7ff 70%);
+}
+
+.reward-art--icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.reward-card .reward-status,
+.rewards-full-item .reward-status {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  color: #fff;
+  background: #8b6cf6;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 6px rgba(96, 92, 168, 0.3);
+}
+
+.reward-card .reward-status--done,
+.rewards-full-item .reward-status--done {
+  background: var(--gradient-brand);
+}
+
+.reward-card .reward-status--progress,
+.rewards-full-item .reward-status--progress {
+  background: linear-gradient(180deg, #ffc400, #ff8000);
+}
+
+.reward-card strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: #171b26;
+}
+
+.reward-card__meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.reward-card__mini-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e4e6f2;
+  overflow: hidden;
+}
+
+.reward-card__mini-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+}
+
+.reward-card__received {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dcf7df, #ecfbee);
+  color: var(--color-green-deep);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.rewards-full-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rewards-full-item .reward-art--medal {
+  width: 64px;
+  border-radius: 14px;
+}
+
+.rewards-full-item .reward-art--icon {
+  width: 64px;
+  height: 62px;
+  border-radius: 18px;
+}
+
+.rewards-full-item .reward-art--icon img {
+  width: 40px;
+  height: 40px;
+}
+
+.rewards-full-item .reward-status {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  top: -4px;
+  right: -4px;
+}
+
+.bonus-card__icon img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+/* —— Profile (Figma profile card, tiles, progress summary) —— */
+.profile-hero {
+  display: block;
+}
+
+.profile-hero__card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1fbf2 55%, #d9f7de 100%);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.profile-hero__avatar {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #e8e1ff);
+  box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(96, 92, 168, 0.2);
+}
+
+.profile-hero__avatar img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.profile-hero__name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: #171b26;
+}
+
+.profile-level__crown {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.profile-level__track {
+  background: #e4e6f2;
+}
+
+.profile-level__fill {
+  background: var(--gradient-brand);
+}
+
+.profile-hero__pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(96, 92, 168, 0.1);
+  font-weight: 500;
+  font-size: 14px;
+  color: #171b26;
+  white-space: nowrap;
+}
+
+.profile-pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.profile-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.profile-icon-btn--sm {
+  width: 34px;
+  height: 34px;
+}
+
+.profile-icon-btn__img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.profile-icon-btn--sm .profile-icon-btn__img {
+  width: 20px;
+  height: 20px;
+}
+
+.profile-shortcuts {
+  gap: 10px;
+}
+
+.profile-shortcut {
+  gap: 6px;
+  padding: 12px 4px 10px;
+  border-radius: 24px;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.profile-shortcut__icon {
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.profile-shortcut__icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(51, 63, 71, 0.16));
+}
+
+.profile-shortcut__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #171b26;
+}
+
+.profile-progress__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-progress__stats li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon value'
+    'icon key';
+  align-items: center;
+  column-gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(96, 92, 168, 0.08);
+}
+
+.profile-progress__icon {
+  grid-area: icon;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.profile-progress__key {
+  grid-area: key;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.profile-progress__value {
+  grid-area: value;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* —— States (Figma state_* cards) —— */
+.ui-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border-radius: 24px;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  text-align: center;
+}
+
+img.ui-state__icon {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  background: none;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 8px rgba(51, 63, 71, 0.14));
+}
+
+.ui-state__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  color: #171b26;
+}
+
+.ui-state__text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.ui-state .ui-btn {
+  width: 100%;
+}
+
+/* —— Task dialog (Figma quiz_card) —— */
+.task-question-card {
+  border-radius: 24px;
+  background: var(--gradient-card);
+  border: 1px solid #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.task-choice,
+.dialog-option {
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: #f3f2fb;
+  box-shadow: none;
+  color: #171b26;
+  font-weight: 500;
+}
+
+.task-choice__letter {
+  background: #fff;
+  color: var(--color-text-muted);
+}
+
+.task-dialog .task-choice.is-selected,
+.dialog-option.is-selected {
+  background: #dcf7df;
+  border-color: rgba(18, 195, 58, 0.35);
+}
+
+.task-dialog .task-choice.is-correct {
+  background: #dcf7df;
+  border-color: rgba(18, 195, 58, 0.45);
+}
+
+.task-dialog .task-choice.is-correct .task-choice__letter,
+.task-dialog .task-choice.is-selected .task-choice__letter {
+  background: var(--gradient-brand);
+  color: #fff;
+}
+
+.task-dialog .task-choice.is-wrong {
+  background: #ffe5ef;
+  border-color: rgba(255, 0, 103, 0.3);
+}
+
+.task-dialog .task-choice.is-wrong .task-choice__letter {
+  background: var(--color-coral);
+  color: #fff;
+}
+
+.task-steps__coin.is-current,
+.task-steps__coin.is-done {
+  background: var(--gradient-brand);
+  color: #fff;
+}
+
+.reward-card__art {
+  width: max-content;
+}
+
+.reward-card .reward-status {
+  top: 4px;
+  right: 4px;
+  width: 34px;
+  height: 34px;
+}
+
+/* Keep Leaflet panes (z-index 400+) inside the map so modals stay on top. */
+.map-canvas {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+/* —— Android: one scroll container, no page bounce, no font inflation —— */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  height: 100%;
+  min-height: 0;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: var(--app-max);
+  height: 100svh;
+  height: 100dvh;
+  max-height: none;
+}
+
+.app-main {
+  overscroll-behavior-y: contain;
+}
+
+.modal__panel {
+  overscroll-behavior: contain;
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+}
+
+button,
+img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Pet room: keep the picture proportions, but shrink it on shorter Android
+   screens so stats and care buttons fit above the bottom menu. */
+.room-scene__stage {
+  width: min(100%, max(220px, calc((100dvh - 540px) * 390 / 460)));
+  margin-inline: auto;
+}
+
+/* Cloud save (backend) */
+.cloud-save {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--gradient-card, #fff);
+}
+
+.cloud-save__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cloud-save__code {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #e6e3f4;
+  font: inherit;
+  font-size: 12px;
+  background: #fff;
+}

@@ -1,0 +1,5 @@
+# Автоматический HTTPS (Let's Encrypt). Укажите домен в .env: DOMAIN=ulybka.example.ru
+{$DOMAIN} {
+  encode gzip
+  reverse_proxy frontend:80
+}

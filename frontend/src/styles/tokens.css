@@ -1,0 +1,168 @@
+/**
+ * Ulybka design tokens — CSS Custom Properties.
+ * Brand identity from the «Улыбка» brandbook (Figma team library):
+ * main #00D900 green, #FF0067 pink, #FF8000 orange, #00ACED blue, #FAEC00 yellow;
+ * aux #333F47 ink, #ECF3FE surface. Fonts: Rubik (UI) + Comfortaa (accent).
+ * Areas the brandbook does not cover follow a clean Sber-like green style.
+ */
+
+:root {
+  /* ── Color: brand ─────────────────────────────────────── */
+  --color-ink: #333f47;
+  --color-text: #333f47;
+  --color-text-muted: #6b7684;
+  --color-text-on-brand: #ffffff;
+
+  --color-green: #12c33a;
+  --color-green-brand: #00d900;
+  --color-green-bright: #2be04f;
+  --color-green-deep: #0a9b2e;
+  --color-green-soft: #e4fae6;
+
+  --color-sky: #00aced;
+  --color-sky-deep: #0088c2;
+  --color-sky-soft: #e2f5fd;
+
+  --color-honey: #ff8000;
+  --color-honey-deep: #db6e00;
+  --color-honey-soft: #fff1e0;
+
+  --color-coral: #ff0067;
+  --color-coral-soft: #ffe5ef;
+
+  --color-teal: #12c33a;
+  --color-yellow: #faec00;
+  --color-violet: #8b6cf6;
+  --color-violet-soft: #efeaff;
+  --color-teal-soft: #e4fae6;
+
+  /* Resource semantics */
+  --color-bonuses: var(--color-honey);
+  --color-bonuses-soft: var(--color-honey-soft);
+  --color-energy: var(--color-sky);
+  --color-energy-soft: var(--color-sky-soft);
+  --color-xp: var(--color-green);
+  --color-xp-soft: var(--color-green-soft);
+
+  --color-success: var(--color-green-deep);
+  --color-success-soft: var(--color-green-soft);
+  --color-danger: #d1004f;
+  --color-danger-soft: var(--color-coral-soft);
+  --color-warning: var(--color-honey-deep);
+  --color-warning-soft: var(--color-honey-soft);
+
+  --color-surface: #ecf3fe;
+  --color-card: rgba(255, 255, 255, 0.9);
+  --gradient-card: linear-gradient(160deg, #ffffff 0%, #f6f6ff 55%, #eeeaff 100%);
+  --gradient-brand: linear-gradient(180deg, #2be04f 0%, #0db334 100%);
+  --gradient-sky: linear-gradient(180deg, #b9e3ff 0%, #ecf3fe 60%, #f4f2ff 100%);
+  --color-card-solid: #ffffff;
+  --color-stroke: rgba(51, 63, 71, 0.08);
+  --color-stroke-strong: rgba(51, 63, 71, 0.14);
+  --color-focus: var(--color-green-deep);
+
+  /* Legacy aliases (existing screens) */
+  --ink: var(--color-ink);
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --green: var(--color-green);
+  --green-deep: var(--color-green-deep);
+  --green-soft: var(--color-green-soft);
+  --sky: var(--color-sky);
+  --sky-deep: var(--color-sky-deep);
+  --sky-soft: var(--color-sky-soft);
+  --honey: var(--color-honey);
+  --honey-deep: var(--color-honey-deep);
+  --honey-soft: var(--color-honey-soft);
+  --coral: var(--color-coral);
+  --coral-soft: var(--color-coral-soft);
+  --teal: var(--color-teal);
+  --teal-soft: var(--color-teal-soft);
+  --purple: var(--color-violet);
+  --purple-soft: var(--color-violet-soft);
+  --yellow: var(--color-honey);
+  --yellow-soft: var(--color-honey-soft);
+  --blue: var(--color-sky);
+  --card: var(--color-card);
+  --card-solid: var(--color-card-solid);
+  --surface: var(--color-surface);
+  --stroke: var(--color-stroke);
+  --stroke-strong: var(--color-stroke-strong);
+
+  /* ── Typography ───────────────────────────────────────── */
+  --font-display: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Comfortaa', 'Rubik', system-ui, sans-serif;
+  --display: var(--font-display);
+  --sans: var(--font-sans);
+
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --leading-tight: 1.2;
+  --leading-normal: 1.45;
+  --weight-medium: 500;
+  --weight-semibold: 500;
+  --weight-bold: 700;
+  --weight-black: 700;
+
+  /* ── Spacing ──────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --pad-x: 16px;
+
+  /* ── Sizing / touch ───────────────────────────────────── */
+  --touch-min: 44px;
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --icon-lg: 34px;
+  --nav-height: 72px;
+  --app-max: 430px;
+  --header-height: 56px;
+
+  /* ── Radius ───────────────────────────────────────────── */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --radius-card: var(--radius-lg);
+  --radius-tile: 24px;
+
+  /* ── Elevation ────────────────────────────────────────── */
+  --shadow-soft: 0 6px 16px rgba(96, 92, 168, 0.12);
+  --shadow: 0 12px 28px rgba(96, 92, 168, 0.16);
+  --shadow-press: 0 2px 0 rgba(96, 92, 168, 0.12);
+  --shadow-brand: 0 6px 14px rgba(13, 179, 52, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --shadow-nav:
+    0 10px 26px rgba(96, 92, 168, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+
+  /* ── Motion ───────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 220ms;
+  --motion-ok: 1;
+
+  /* ── Safe area ────────────────────────────────────────── */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html.reduce-motion {
+  --motion-ok: 0;
+  --duration-fast: 1ms;
+  --duration-normal: 1ms;
+  --ease-spring: linear;
+}

@@ -1,0 +1,454 @@
+/* ==================================================================
+ * «Улыбка Kids» — система анимаций.
+ *
+ * Принципы (детский продукт, 7–14 лет):
+ *  • Отклик мгновенный: нажатие ≤ 90 мс, отпускание — пружина 300–450 мс.
+ *  • Игриво, но не мельтешит: бесконечные анимации только у одного
+ *    главного действия на экране и у живого питомца.
+ *  • Двигаем только transform/opacity — 60 fps на слабых телефонах.
+ *  • Уважаем «Меньше движения»: системную настройку и переключатель
+ *    в профиле (html.reduce-motion) — см. блок в конце файла и index.css.
+ * ================================================================== */
+
+:root {
+  --kid-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Пружина с перелётом — fallback для старых движков. */
+  --kid-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --kid-press: 90ms;
+  --kid-release: 420ms;
+  --kid-enter: 460ms;
+}
+
+/* Настоящая «желейная» пружина: Chrome 113+, Safari 17.2+. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --kid-spring: linear(
+      0, 0.012, 0.047 2.3%, 0.186 4.9%, 0.796 13.5%, 1.003 17.5%, 1.103 21%,
+      1.142 24.3%, 1.137 27.2%, 1.07 33.4%, 0.996 41.1%, 0.973 46.6%,
+      0.977 52.6%, 1.002 64.9%, 1.006 73.2%, 1
+    );
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 1. Тактильное нажатие для всех кнопок.
+ * :where() даёт нулевую специфичность — свои transform у компонентов
+ * (например, у кнопок ухода за питомцем) остаются главнее.
+ * ------------------------------------------------------------------ */
+:where(button:not(:disabled), a, [role='button'], summary) {
+  transition:
+    transform var(--kid-release) var(--kid-spring),
+    box-shadow 200ms var(--kid-ease-out),
+    background-color 200ms var(--kid-ease-out),
+    filter 200ms var(--kid-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button:not(:disabled):active, a:active, [role='button']:active, summary:active) {
+  transform: scale(0.94);
+  transition-duration: var(--kid-press);
+  transition-timing-function: var(--kid-ease-out);
+}
+
+/* Большие карточки-кнопки сжимаются мягче, чтобы не «прыгал» экран. */
+:where(.fam-entry, .fx-card, .fx-offer, .reward-card, .profile-shortcut, .profile-link,
+  .settings-row, .home-achievement, .fam-template, .fx-notif):where(:not(:disabled):active) {
+  transform: scale(0.975);
+}
+
+/* Наведение мышью (планшет, ноутбук). */
+@media (hover: hover) and (pointer: fine) {
+  :where(.home-btn, .fx-btn, .rewards-btn, .dialog-btn, .ui-btn, .kmap-btn,
+    .fam-part__btn, .resource-chip__tasks):where(:not(:disabled):hover) {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+  }
+}
+
+/* Видимый фокус с клавиатуры — мягко «вырастает». */
+:where(button, a, [role='button'], input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--fx-green, #21a038) 55%, transparent);
+  outline-offset: 3px;
+  transition: outline-offset 160ms var(--kid-ease-out);
+}
+
+/* ------------------------------------------------------------------
+ * 2. Главные кнопки: блик и «дыхание».
+ * ------------------------------------------------------------------ */
+:where(.home-btn:not(.home-btn--ghost):not(.home-btn--outline),
+  .dialog-btn--primary, .fx-btn:not(.fx-btn--ghost), .rewards-btn:not(.rewards-btn--ghost),
+  .fam-part__btn) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Блик пробегает раз в несколько секунд — подсказывает, куда нажать. */
+:where(.home-btn:not(.home-btn--ghost):not(.home-btn--outline),
+  .dialog-btn--primary, .fx-btn:not(.fx-btn--ghost),
+  .rewards-btn:not(.rewards-btn--ghost), .fam-part__btn):not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.38) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: kid-shine 4.8s var(--kid-ease-out) 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes kid-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  22%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* «Оплатить улыбкой» — главное действие главного экрана: дышит. */
+.home-hero__cta:not(:disabled) {
+  animation: kid-breathe 2.8s ease-in-out 1.5s infinite;
+}
+
+.home-hero__cta:active {
+  animation-play-state: paused;
+}
+
+@keyframes kid-breathe {
+  0%,
+  100% {
+    box-shadow: 0 6px 16px rgba(33, 160, 56, 0.28), 0 0 0 0 rgba(33, 160, 56, 0.32);
+  }
+  50% {
+    box-shadow: 0 8px 20px rgba(33, 160, 56, 0.34), 0 0 0 10px rgba(33, 160, 56, 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 3. Нижнее меню: иконка подпрыгивает, лапка в центре виляет.
+ * ------------------------------------------------------------------ */
+.app-shell .bottom-nav__icon {
+  transition:
+    background-color 240ms var(--kid-ease-out),
+    color 240ms var(--kid-ease-out);
+}
+
+.app-shell .bottom-nav__item.is-active .bottom-nav__icon svg {
+  animation: kid-tab-hop 560ms var(--kid-spring) both;
+}
+
+.app-shell .bottom-nav__item--center.is-active .bottom-nav__icon svg {
+  animation: kid-paw-wiggle 720ms var(--kid-ease-out) both;
+}
+
+.app-shell .bottom-nav__label {
+  transition: color 200ms var(--kid-ease-out);
+}
+
+@keyframes kid-tab-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-5px) scale(1.18, 0.9);
+  }
+  55% {
+    transform: translateY(0) scale(0.92, 1.08);
+  }
+  75% {
+    transform: translateY(-1px) scale(1.04, 0.97);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kid-paw-wiggle {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  20% {
+    transform: rotate(-16deg) scale(1.15);
+  }
+  40% {
+    transform: rotate(12deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(-7deg) scale(1.05);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 4. Появление карточек «волной» при открытии экрана.
+ * ------------------------------------------------------------------ */
+@keyframes kid-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list) > * {
+  animation: kid-pop-in var(--kid-enter) var(--kid-spring) backwards;
+}
+
+.fam-page > *,
+.fx-page > * {
+  animation: kid-pop-in var(--kid-enter) var(--kid-ease-out) backwards;
+}
+
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list, .fam-page, .fx-page) > :nth-child(2) {
+  animation-delay: 50ms;
+}
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list, .fam-page, .fx-page) > :nth-child(3) {
+  animation-delay: 100ms;
+}
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list, .fam-page, .fx-page) > :nth-child(4) {
+  animation-delay: 150ms;
+}
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list, .fam-page, .fx-page) > :nth-child(5) {
+  animation-delay: 200ms;
+}
+:is(.fx-list, .fam-templates, .fam-members, .rewards-featured__grid, .fx-chips,
+  .notif-center__group, .shop-wardrobe__list, .fam-page, .fx-page) > :nth-child(n + 6) {
+  animation-delay: 250ms;
+}
+
+/* Кнопки ухода за питомцем выпрыгивают по очереди. */
+.care-actions > *,
+.app-shell .care-actions > * {
+  animation: kid-pop-in 420ms var(--kid-spring) backwards;
+}
+.care-actions > :nth-child(2) { animation-delay: 60ms; }
+.care-actions > :nth-child(3) { animation-delay: 120ms; }
+.care-actions > :nth-child(4) { animation-delay: 180ms; }
+.care-actions > :nth-child(5) { animation-delay: 240ms; }
+
+/* ------------------------------------------------------------------
+ * 5. Награды и прогресс.
+ * ------------------------------------------------------------------ */
+
+/* Бонусы изменились — число «подпрыгивает» (ключ меняется в ResourceChip). */
+.resource-chip__value--pop {
+  display: inline-block;
+  animation: kid-count-pop 520ms var(--kid-spring) both;
+}
+
+.resource-chip__bolt {
+  display: inline-block;
+  transform-origin: 50% 60%;
+}
+
+.resource-chip__bolt--zap {
+  animation: kid-zap 620ms var(--kid-ease-out) both;
+}
+
+@keyframes kid-count-pop {
+  0% {
+    transform: scale(1);
+    color: inherit;
+  }
+  35% {
+    transform: scale(1.35);
+    color: #f0a400;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes kid-zap {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  25% {
+    transform: rotate(-18deg) scale(1.3);
+  }
+  50% {
+    transform: rotate(14deg) scale(1.15);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* Полоски прогресса плавно дорастают, а не прыгают. */
+:where(.rewards-level__bar, .rewards-progress-card__bar, .reward-card__mini-bar,
+  .progress-meter, .task-dialog__progress-pill) :where(span, i, div) {
+  transition: width 700ms var(--kid-ease-out), transform 700ms var(--kid-ease-out);
+}
+
+/* Полученная награда — мягкий блик по карточке. */
+.reward-card.is-received,
+.reward-status--done {
+  position: relative;
+  overflow: hidden;
+}
+
+.reward-status--done::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: kid-shine 3.6s var(--kid-ease-out) 0.6s infinite;
+  pointer-events: none;
+}
+
+/* Галочка «Сделано» в семейном квесте — штамп. */
+.fam-part__mark {
+  display: inline-grid;
+}
+
+.fam-part.is-done .fam-part__mark,
+.is-done > .fam-part__mark {
+  animation: kid-stamp 560ms var(--kid-spring) both;
+}
+
+@keyframes kid-stamp {
+  0% {
+    transform: scale(0.3) rotate(-25deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* Эмодзи квестов и шаблонов слегка покачиваются при наведении/нажатии. */
+.fam-quest__emoji,
+.fam-template__emoji,
+.fam-entry__icon {
+  display: inline-grid;
+  transition: transform 360ms var(--kid-spring);
+}
+
+.fam-template:active .fam-template__emoji,
+.fam-entry:active .fam-entry__icon {
+  transform: rotate(-12deg) scale(1.15);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fam-template:hover .fam-template__emoji,
+  .fam-entry:hover .fam-entry__icon {
+    transform: rotate(-8deg) scale(1.1);
+  }
+}
+
+/* Счётчик квестов на главной — живой, если что-то ждёт ребёнка. */
+.fam-entry__badge {
+  animation: kid-badge-pop 520ms var(--kid-spring) 300ms backwards,
+    kid-badge-ping 2.4s ease-out 1.2s infinite;
+}
+
+@keyframes kid-badge-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes kid-badge-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(240, 90, 90, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgba(240, 90, 90, 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 6. Колокольчик и переключатели.
+ * ------------------------------------------------------------------ */
+/* Новое уведомление — колокольчик звякает (img пересоздаётся по счётчику). */
+.notif-bell__img {
+  transform-origin: 50% 8%;
+}
+
+.notif-bell--ring .notif-bell__img {
+  animation: kid-bell-ring 900ms var(--kid-ease-out) 250ms both;
+}
+
+.notif-bell:active .notif-bell__img {
+  animation: kid-bell-ring 600ms var(--kid-ease-out);
+}
+
+@keyframes kid-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* Чекбоксы-переключатели в настройках щёлкают пружиной. */
+input[type='checkbox'] {
+  transition: transform 300ms var(--kid-spring);
+}
+
+input[type='checkbox']:active {
+  transform: scale(0.88);
+}
+
+/* ------------------------------------------------------------------
+ * 7. Меньше движения.
+ * Системная настройка — здесь; переключатель в профиле
+ * (html.reduce-motion) гасит всё глобально в index.css.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  :where(button, a, [role='button'], summary):active,
+  :where(.home-btn, .fx-btn, .rewards-btn, .dialog-btn, .ui-btn, .kmap-btn):hover {
+    transform: none;
+  }
+}
+
+html.reduce-motion :where(button, a, [role='button'], summary):active,
+html.reduce-motion :where(.home-btn, .fx-btn, .rewards-btn, .dialog-btn, .ui-btn, .kmap-btn):hover {
+  transform: none;
+}

@@ -1,0 +1,154 @@
+.kym {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #eaf8de;
+  cursor: grab;
+}
+
+.kym:active {
+  cursor: grabbing;
+}
+
+.kym-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.kym-labels,
+.kym-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kym-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--font-display, 'Comfortaa', sans-serif);
+  font-weight: 700;
+  font-size: 13px;
+  color: #4b4f6b;
+  -webkit-text-stroke: 4px #fff;
+  paint-order: stroke fill;
+  will-change: transform;
+}
+
+.kym-label--water {
+  color: #1f8fd6;
+  font-style: italic;
+}
+
+.kym-label--district {
+  font-size: 18px;
+  color: #12a133;
+  letter-spacing: 0.04em;
+}
+
+.kym-label--street {
+  font-size: 12px;
+  color: #b07a00;
+}
+
+.kym-label--poi {
+  font-size: 12px;
+  color: #6b6f8b;
+}
+
+.kym-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(96, 92, 168, 0.25));
+}
+
+.kym-marker img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  transform-origin: 50% 91%;
+  transition: transform 0.15s ease-out;
+}
+
+.kym-marker:active img,
+.kym-marker.is-active img {
+  transform: scale(1.18);
+}
+
+.kym-marker.is-active img {
+  animation: kym-bounce 0.9s ease-in-out infinite alternate;
+}
+
+.kym-marker:focus-visible {
+  outline: 3px solid #12c33a;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.kym-marker__far {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #12a133;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(96, 92, 168, 0.2);
+}
+
+.kym-user {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 57px;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(74, 163, 255, 0.35));
+}
+
+@keyframes kym-bounce {
+  from { transform: scale(1.18) translateY(0); }
+  to { transform: scale(1.18) translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kym-marker.is-active img {
+    animation: none;
+  }
+}
+
+/* ODbL attribution for the OSM-based centre — tiny, out of the way */
+.kym-attrib {
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  font-size: 9px;
+  color: rgba(75, 79, 107, 0.55);
+  pointer-events: none;
+}
+
+.kym-svg {
+  inset: auto;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}

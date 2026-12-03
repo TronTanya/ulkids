@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Улыбка Kids</string>
+    <string name="title_activity_main">Улыбка Kids</string>
+    <string name="package_name">ru.ulybka.kids</string>
+    <string name="custom_url_scheme">ru.ulybka.kids</string>
+</resources>

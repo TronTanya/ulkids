@@ -1,0 +1,51 @@
+# Улыбка: backend (API + SQLite) и frontend (nginx со сборкой сайта).
+#   cp .env.example .env   # заполнить SERVER_SECRET и при желании ключ 2ГИС
+#   docker compose up -d --build                  # http://<сервер>:8080
+#   docker compose --profile https up -d --build  # + HTTPS через Caddy на 80/443
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      GIGACHAT_AUTH_KEY: ${GIGACHAT_AUTH_KEY:-}
+      GIGACHAT_SCOPE: ${GIGACHAT_SCOPE:-}
+      GIGACHAT_MODEL: ${GIGACHAT_MODEL:-}
+      SERVER_SECRET: ${SERVER_SECRET:?Set SERVER_SECRET in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      VISIT_RADIUS_M: ${VISIT_RADIUS_M:-150}
+    volumes:
+      - ulybka-data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        VITE_2GIS_MAP_KEY: ${VITE_2GIS_MAP_KEY:-}
+        VITE_2GIS_STYLE_ID: ${VITE_2GIS_STYLE_ID:-}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - frontend
+
+volumes:
+  ulybka-data:
+  caddy-data:
