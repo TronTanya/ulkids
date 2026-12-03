@@ -21,7 +21,7 @@ describe('Onboarding (RTL)', () => {
     render(<Onboarding onComplete={vi.fn()} onSkip={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Давай начнём' }))
     expect(
-      screen.getByRole('heading', { name: /Познакомься с Мигом/i }),
+      screen.getByRole('heading', { name: /Познакомься с Сберкотом/i }),
     ).toBeInTheDocument()
   })
 })
