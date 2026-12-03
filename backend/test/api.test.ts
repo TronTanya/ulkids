@@ -128,6 +128,60 @@ describe('payments journal', () => {
   })
 })
 
+describe('analytics & admin', () => {
+  it('records app opens and smile pays, exposes admin stats', async () => {
+    const d = await device()
+    const open = await app.inject({
+      method: 'POST',
+      url: '/api/v1/analytics/events',
+      headers: d.headers,
+      payload: { app: 'kids', type: 'app_open', eventId: 'open-1' },
+    })
+    expect(open.statusCode).toBe(201)
+    const again = await app.inject({
+      method: 'POST',
+      url: '/api/v1/analytics/events',
+      headers: d.headers,
+      payload: { app: 'kids', type: 'app_open', eventId: 'open-1' },
+    })
+    expect(again.json()).toMatchObject({ stored: false })
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/v1/analytics/events',
+      headers: d.headers,
+      payload: { app: 'adult', type: 'smile_pay', eventId: 'smile-1', placeId: 'place-school-1' },
+    })
+    await app.inject({
+      method: 'POST',
+      url: '/api/v1/payments',
+      headers: d.headers,
+      payload: { id: 'tx-smile', placeId: 'place-school-1', amount: 100, status: 'approved' },
+    })
+
+    expect((await app.inject({ method: 'GET', url: '/api/v1/admin/stats' })).statusCode).toBe(401)
+    const stats = await app.inject({
+      method: 'GET',
+      url: '/api/v1/admin/stats',
+      headers: { 'x-admin-token': 'dev-admin-token' },
+    })
+    expect(stats.statusCode).toBe(200)
+    const body = stats.json() as {
+      opens: { today: { kids: number; total: number }; all: { kids: number } }
+      smilePays: { all: { adult: number; kids: number; total: number } }
+      series: unknown[]
+      recent: unknown[]
+    }
+    expect(body.opens.today.kids).toBe(1)
+    expect(body.opens.all.kids).toBe(1)
+    expect(body.smilePays.all.adult).toBe(1)
+    expect(body.smilePays.all.kids).toBe(1)
+    expect(body.smilePays.all.total).toBe(2)
+    expect(body.series).toHaveLength(14)
+    expect(body.recent.length).toBeGreaterThanOrEqual(3)
+  })
+})
+
 describe('progress backup', () => {
   it('saves, restores and detects conflicts', async () => {
     const d = await device()

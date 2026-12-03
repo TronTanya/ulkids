@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { ANALYTICS_MIGRATIONS } from './analytics.ts'
 import { FAMILY_MIGRATIONS } from './family.ts'
 
 /**
@@ -49,6 +50,6 @@ export function openDb(path: string): Db {
   const db = new DatabaseSync(path)
   db.exec('PRAGMA journal_mode = WAL')
   db.exec('PRAGMA foreign_keys = ON')
-  for (const sql of [...MIGRATIONS, ...FAMILY_MIGRATIONS]) db.exec(sql)
+  for (const sql of [...MIGRATIONS, ...FAMILY_MIGRATIONS, ...ANALYTICS_MIGRATIONS]) db.exec(sql)
   return db
 }

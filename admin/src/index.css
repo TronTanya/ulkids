@@ -1,0 +1,66 @@
+:root {
+  --brand-green: #21a038;
+  --brand-green-deep: #148f2e;
+  --text-green: #0f7a2a;
+  --lime: #9fe61f;
+  --mint: #43e3b4;
+  --deep-blue: #0087cd;
+  --graphite: #242f37;
+  --fog: #e8ecf0;
+  --pale-blue: #eef6f0;
+  --white: #ffffff;
+  --black: #0b1215;
+  --text: var(--black);
+  --text-muted: #5e6b74;
+  --green-soft: color-mix(in srgb, var(--brand-green) 11%, var(--white));
+  --surface: var(--fog);
+  --card: var(--white);
+  --border: color-mix(in srgb, var(--graphite) 14%, transparent);
+  --radius-card: 20px;
+  --radius-button: 16px;
+  --shadow-soft:
+    0 8px 20px rgba(36, 47, 55, 0.1),
+    inset 0 1px 3px rgba(36, 47, 55, 0.08);
+  --shadow-lift:
+    0 4px 14px color-mix(in srgb, var(--brand-green) 12%, transparent),
+    0 12px 28px color-mix(in srgb, var(--graphite) 8%, transparent);
+  --surface-mesh:
+    radial-gradient(420px 380px at 0% 0%, rgba(33, 160, 56, 0.12), rgba(33, 160, 56, 0) 100%),
+    radial-gradient(340px 300px at 100% 0%, rgba(67, 227, 180, 0.16), rgba(67, 227, 180, 0) 100%),
+    #e8ecf0;
+  --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface-mesh);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}

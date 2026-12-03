@@ -54,12 +54,27 @@ npm run dev                                              # http://localhost:5173
 ## Структура
 
 ```
-backend/     сервер API (Node.js 22, Fastify, SQLite)
+backend/     сервер API (Node.js 22, Fastify, SQLite) + аналитика админки
 frontend/    приложение (React + Vite + Capacitor, Android/iOS и веб)
+admin/       веб-админ-панель: входы и оплаты улыбкой по Adult + Kids
 deploy/      Caddyfile для HTTPS
 docs/        документация (архитектура, карта, оплаты, деплой)
 docker-compose.yml   запуск всего вместе
 ```
+
+## Админ-панель
+
+Общая панель для **Улыбки** и **Улыбки Kids**: сколько раз заходили и сколько раз оплачивали улыбкой (биометрия). Данные пишет backend (`/api/v1/analytics`, `/api/v1/admin/stats`).
+
+```bash
+# терминал 1: API
+cd backend && npm install && npm run dev          # :8080
+
+# терминал 2: админка
+cd admin && npm install && npm run dev           # http://localhost:5175
+```
+
+Токен входа: `ADMIN_TOKEN` на сервере (в разработке по умолчанию `dev-admin-token`). Подробнее — [`admin/README.md`](admin/README.md).
 
 ## Что делает сервер
 
@@ -84,6 +99,11 @@ cd frontend
 npm install
 echo "VITE_API_URL=http://localhost:8080/api" >> .env
 npm run dev
+
+# терминал 3 (по желанию): админ-панель на http://localhost:5175
+cd admin
+npm install
+npm run dev
 ```
 
 Без `VITE_API_URL` приложение запускается без сервера (как раньше).
@@ -99,7 +119,7 @@ cd frontend && npm run typecheck && npm run lint && npm run test:run && npm run 
 
 ## Деплой
 
-Коротко: `cp .env.example .env`, заполнить `SERVER_SECRET`, затем `docker compose up -d --build`.
+Коротко: `cp .env.example .env`, заполнить `SERVER_SECRET` и `ADMIN_TOKEN`, затем `docker compose up -d --build`.
 Подробно, с HTTPS, бэкапами и сборкой Android: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Три вопроса дня через GigaChat

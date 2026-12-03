@@ -5,6 +5,8 @@ export type Config = {
   databasePath: string
   /** HMAC secret for device tokens. Must be set in production. */
   serverSecret: string
+  /** Token for admin stats API (`X-Admin-Token`). Must be set in production. */
+  adminToken: string
   /** Allowed browser origins, comma separated; '*' allows any (dev only). */
   corsOrigins: string[]
   /** How close (metres) a child must be to confirm a visit. */
@@ -19,18 +21,32 @@ export type Config = {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const production = env.NODE_ENV === 'production'
   const secret = (env.SERVER_SECRET ?? '').trim()
-  if (production && secret.length < 32) {
-    throw new Error('SERVER_SECRET must be set (at least 32 characters) in production')
+  const adminToken = (env.ADMIN_TOKEN ?? '').trim()
+  const corsOrigins = (env.CORS_ORIGINS ?? (production ? '' : '*'))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (production && (secret.length < 32 || secret.includes('dev-only-secret'))) {
+    throw new Error('SERVER_SECRET must be a strong secret (32+ chars, not the dev default)')
+  }
+  if (
+    production &&
+    (adminToken.length < 16 ||
+      adminToken === 'dev-admin-token' ||
+      adminToken.startsWith('dev-admin'))
+  ) {
+    throw new Error('ADMIN_TOKEN must be a strong secret (16+ chars, not the dev default)')
+  }
+  if (production && (corsOrigins.length === 0 || corsOrigins.includes('*'))) {
+    throw new Error('CORS_ORIGINS must list explicit origins in production (not *)')
   }
   return {
     port: Number(env.PORT ?? 8080),
     host: env.HOST ?? '0.0.0.0',
     databasePath: env.DATABASE_PATH ?? './data/ulybka.sqlite',
     serverSecret: secret || 'dev-only-secret-change-me-dev-only-secret',
-    corsOrigins: (env.CORS_ORIGINS ?? '*')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
+    adminToken: adminToken || 'dev-admin-token',
+    corsOrigins,
     visitRadiusM: Number(env.VISIT_RADIUS_M ?? 150),
     maxAccuracyM: Number(env.MAX_ACCURACY_M ?? 200),
     maxProgressBytes: Number(env.MAX_PROGRESS_BYTES ?? 262_144),

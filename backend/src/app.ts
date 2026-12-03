@@ -3,10 +3,12 @@ import cors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { z } from 'zod'
+import { recordAnalyticsEvent, registerAnalyticsRoutes } from './analytics.ts'
 import type { Config } from './config.ts'
 import type { Db } from './db.ts'
 import { registerFamilyRoutes } from './family.ts'
 import { distanceM, yakutskDay } from './lib/geo.ts'
+import { SECURITY_HEADERS } from './lib/security.ts'
 import { issueToken, newDeviceId, verifyToken } from './lib/token.ts'
 import type { Place } from './places.ts'
 
@@ -57,9 +59,25 @@ export function buildApp({ config, db, places, now = Date.now }: {
   void app.register(cors, {
     origin: config.corsOrigins.includes('*') ? true : config.corsOrigins,
     methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Token'],
   })
-  void app.register(rateLimit, { max: 120, timeWindow: '1 minute' })
+  void app.register(rateLimit, {
+    max: 120,
+    timeWindow: '1 minute',
+    // Do not leak rate-limit internals to anonymous clients beyond Retry-After.
+    addHeadersOnExceeding: {
+      'x-ratelimit-limit': false,
+      'x-ratelimit-remaining': false,
+      'x-ratelimit-reset': false,
+    },
+  })
+
+  app.addHook('onSend', async (_req, reply, payload) => {
+    for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+      if (!reply.hasHeader(key)) reply.header(key, value)
+    }
+    return payload
+  })
 
   const placeById = new Map(places.map((p) => [p.placeId, p]))
 
@@ -155,6 +173,16 @@ export function buildApp({ config, db, places, now = Date.now }: {
         `INSERT INTO payments (device_id, id, place_id, offer_id, amount, currency, status, failure_reason, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(req.deviceId!, p.id, p.placeId ?? null, p.offerId ?? null, p.amount, p.currency, p.status, p.failureReason ?? null, p.createdAt ?? t, t)
+      if (p.status === 'approved') {
+        recordAnalyticsEvent(db, {
+          deviceId: req.deviceId!,
+          app: 'kids',
+          type: 'smile_pay',
+          placeId: p.placeId,
+          eventId: `pay-${p.id}`,
+          now: t,
+        })
+      }
       return reply.code(201).send({ id: p.id, status: p.status, stored: true })
     }
     if (FINAL.has(row.status) || row.status === p.status) {
@@ -162,6 +190,16 @@ export function buildApp({ config, db, places, now = Date.now }: {
     }
     db.prepare('UPDATE payments SET status = ?, failure_reason = ?, updated_at = ? WHERE device_id = ? AND id = ?')
       .run(p.status, p.failureReason ?? null, t, req.deviceId!, p.id)
+    if (p.status === 'approved') {
+      recordAnalyticsEvent(db, {
+        deviceId: req.deviceId!,
+        app: 'kids',
+        type: 'smile_pay',
+        placeId: p.placeId,
+        eventId: `pay-${p.id}`,
+        now: t,
+      })
+    }
     return { id: p.id, status: p.status, stored: true }
   })
 
@@ -178,6 +216,9 @@ export function buildApp({ config, db, places, now = Date.now }: {
 
   /* ---- family: shared quests with the adult app ---- */
   registerFamilyRoutes(app, { db, auth, now })
+
+  /* ---- analytics + admin stats (Улыбка + Улыбка Kids) ---- */
+  registerAnalyticsRoutes(app, { config, db, auth, now })
 
   /* ---- progress backup (optimistic concurrency) ---- */
   app.get('/api/v1/progress', { preHandler: auth }, async (req, reply) => {
