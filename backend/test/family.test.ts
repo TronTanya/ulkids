@@ -1,8 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as webPush from 'web-push'
 import { buildApp } from '../src/app.ts'
 import { loadConfig } from '../src/config.ts'
 import { openDb, type Db } from '../src/db.ts'
 import { loadPlaces } from '../src/places.ts'
+
+vi.mock('web-push', { spy: true })
 
 let db: Db
 let app: ReturnType<typeof buildApp>
@@ -20,6 +23,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await app.close()
   db.close()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
 })
 
 async function device() {
@@ -36,6 +41,73 @@ type Snapshot = {
 }
 
 describe('family link', () => {
+  it('sends a new quest only to a subscribed child in the same private family', async () => {
+    await app.close()
+    const keys = webPush.generateVAPIDKeys()
+    vi.stubEnv('VAPID_SUBJECT', 'https://example.com')
+    vi.stubEnv('VAPID_PUBLIC_KEY', keys.publicKey)
+    vi.stubEnv('VAPID_PRIVATE_KEY', keys.privateKey)
+    const send = vi.mocked(webPush.sendNotification).mockResolvedValue({
+      statusCode: 201, body: '', headers: {},
+    })
+    app = buildApp({ config: loadConfig({}), db, places: loadPlaces() })
+    const parent = await device()
+    const child = await device()
+    const otherParent = await device()
+    const otherChild = await device()
+    const pushUrl = '/api/v1/family/push'
+
+    async function createFamily(adult: typeof parent, kid: typeof child) {
+      const created = await app.inject({
+        method: 'POST', url: '/api/v1/family', headers: adult, payload: { name: 'Взрослый' },
+      })
+      const joined = await app.inject({
+        method: 'POST', url: '/api/v1/family/join', headers: kid,
+        payload: { code: (created.json() as Snapshot).family.code, name: 'Ребёнок' },
+      })
+      expect(joined.statusCode).toBe(200)
+    }
+
+    await createFamily(parent, child)
+    await createFamily(otherParent, otherChild)
+    const subscription = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/child',
+      keys: { p256dh: keys.publicKey, auth: 'A'.repeat(22) },
+    }
+    expect((await app.inject({ method: 'PUT', url: pushUrl, headers: parent, payload: subscription })).statusCode).toBe(403)
+    expect((await app.inject({
+      method: 'PUT', url: pushUrl, headers: child,
+      payload: { ...subscription, endpoint: 'https://127.0.0.1/push' },
+    })).statusCode).toBe(400)
+    expect((await app.inject({
+      method: 'PUT', url: pushUrl, headers: child,
+      payload: { ...subscription, endpoint: 'invalid' },
+    })).statusCode).toBe(400)
+    expect((await app.inject({ method: 'PUT', url: pushUrl, headers: child, payload: subscription })).statusCode).toBe(200)
+    expect((await app.inject({
+      method: 'PUT', url: pushUrl, headers: otherChild,
+      payload: { ...subscription, endpoint: 'https://fcm.googleapis.com/fcm/send/other-child' },
+    })).statusCode).toBe(200)
+
+    const created = await app.inject({
+      method: 'POST', url: '/api/v1/family/quests', headers: parent, payload: { templateId: 'museum-together' },
+    })
+    expect(created.statusCode).toBe(201)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(send.mock.calls[0][0]).toEqual(subscription)
+    expect(JSON.parse(send.mock.calls[0][1] as string).questId).toBe((created.json() as Snapshot).quests[0].id)
+
+    expect((await app.inject({
+      method: 'PUT', url: pushUrl, headers: { ...child, 'content-type': 'application/json' },
+      payload: 'null',
+    })).statusCode).toBe(200)
+    const next = await app.inject({
+      method: 'POST', url: '/api/v1/family/quests', headers: parent, payload: { templateId: 'lena-walk' },
+    })
+    expect(next.statusCode).toBe(201)
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
   it('parent creates a family, child joins by code, both finish a quest', async () => {
     const parent = await device()
     const child = await device()

@@ -3,8 +3,9 @@ import { Modal } from '../components/Modal'
 import { MIG_HERO_SRC } from '../game/migMascot'
 import { loadPlayerName } from '../profile/profilePrefs'
 import { PageHeader } from '../screens/ProfilePages'
-import type { FamilyQuest, FamilySnapshot } from './api'
+import { SBER_FAMILY_ID, type FamilyQuest, type FamilySnapshot } from './api'
 import { useFamily } from './FamilyContext'
+import { FamilyPushSetting } from './FamilyPushSetting'
 
 function initial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?'
@@ -29,7 +30,7 @@ function JoinForm() {
       <ol className="fam-steps">
         <li>Взрослый открывает приложение «Улыбка»</li>
         <li>
-          Заходит в <b>Профиль → Семья</b> и нажимает «Подключить Улыбку Kids»
+          Заходит в <b>Профиль → Семья</b> и нажимает «Создать семью по коду»
         </li>
         <li>Говорит тебе код из 6 цифр</li>
       </ol>
@@ -115,7 +116,7 @@ function QuestCard({ quest, snapshot }: { quest: FamilyQuest; snapshot: FamilySn
   const adult = snapshot.members.find((m) => m.role === 'parent')?.name ?? 'Взрослый'
   const iAmChild = snapshot.me.role === 'child'
   return (
-    <article className="fam-quest">
+    <article className="fam-quest" id={quest.id}>
       <header className="fam-quest__head">
         <span className="fam-quest__emoji" aria-hidden="true">
           {quest.emoji}
@@ -155,6 +156,15 @@ function LinkedView({ snapshot }: { snapshot: FamilySnapshot }) {
   const done = snapshot.quests.filter((q) => q.status === 'done')
   const activeIds = new Set(active.map((q) => q.templateId))
 
+  useEffect(() => {
+    const url = new URL(location.href)
+    const questId = url.searchParams.get('quest')
+    if (!questId) return
+    document.getElementById(questId)?.scrollIntoView({ block: 'center' })
+    url.searchParams.delete('quest')
+    history.replaceState(history.state, '', url)
+  }, [])
+
   return (
     <>
       <div className="fam-members" role="list" aria-label="Участники семьи">
@@ -171,6 +181,7 @@ function LinkedView({ snapshot }: { snapshot: FamilySnapshot }) {
         ))}
       </div>
 
+      {snapshot.me.role === 'child' && snapshot.family.id !== SBER_FAMILY_ID && <FamilyPushSetting />}
       <h2 className="fx-group__title">Квесты сейчас</h2>
       {active.length === 0 ? (
         <p className="fam-empty">Пока нет квестов. Предложи взрослому что-нибудь интересное!</p>
@@ -197,7 +208,7 @@ function LinkedView({ snapshot }: { snapshot: FamilySnapshot }) {
           <h2 className="fx-group__title">Выполнено вместе · {done.length}</h2>
           <ul className="fam-done">
             {done.map((q) => (
-              <li key={q.id}>
+              <li key={q.id} id={q.id}>
                 <span aria-hidden="true">{q.emoji}</span>
                 <strong>{q.title}</strong>
                 <em>+{q.rewardBonuses} ⚡</em>

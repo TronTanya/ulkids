@@ -251,7 +251,7 @@ function systemHint(
 ): string {
   if (!supported) return 'Этот браузер не умеет показывать уведомления'
   if (permission === 'denied') return 'Запрещено в настройках браузера'
-  return enabled ? 'Сберкот напишет, даже когда приложение свёрнуто' : 'Попросим разрешение у телефона'
+  return enabled ? 'Системные оповещения, пока веб-приложение открыто' : 'Попросим разрешение у телефона'
 }
 
 export function NotificationSettingsSheet({

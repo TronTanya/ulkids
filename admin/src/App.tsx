@@ -363,11 +363,12 @@ export default function App() {
             <p className="brand__sub">Админ-панель · Adult + Kids</p>
           </div>
         </div>
-        <div className={`source-pill ${source === 'live' ? 'source-pill--live' : ''}`}>
-          <span className="source-pill__dot" />
-          {source === 'live' ? 'Живые данные' : 'Демо-режим'}
-          {loading ? ' · обновление…' : ''}
-        </div>
+        {source === 'demo' && (
+          <div className="source-pill">
+            <span className="source-pill__dot" />
+            Демо-режим{loading ? ' · обновление…' : ''}
+          </div>
+        )}
       </header>
 
       <div className="toolbar">

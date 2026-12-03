@@ -21,7 +21,6 @@ import {
   leaveFamily,
   markQuestDone,
   sberJoinFamily,
-  SBER_FAMILY_ID,
   type FamilySnapshot,
   type QuestTemplate,
 } from './api'
@@ -159,7 +158,7 @@ export function FamilyProvider({ game, children }: { game: GameController; child
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
-  const [pageOpen, setPageOpen] = useState(false)
+  const [pageOpen, setPageOpen] = useState(() => new URLSearchParams(location.search).has('quest'))
   const [checked, setChecked] = useState(false)
   const sberTried = useRef(false)
 
@@ -204,10 +203,10 @@ export function FamilyProvider({ game, children }: { game: GameController; child
   // Вход через Сбер ID (имитация): Алина сразу в семье со взрослым.
   useEffect(() => {
     if (!enabled || !checked || sberTried.current || sberOptedOut()) return
-    if (status === 'linked' && snapshot?.family.id === SBER_FAMILY_ID) return
+    if (status !== 'none') return
     sberTried.current = true
     sberJoinFamily(loadPlayerName()).then(apply, () => undefined)
-  }, [enabled, checked, status, snapshot, apply])
+  }, [enabled, checked, status, apply])
 
   useEffect(() => {
     if (!enabled || !pageOpen || templates.length > 0) return

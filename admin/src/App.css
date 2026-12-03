@@ -61,12 +61,6 @@
   color: var(--text-muted);
 }
 
-.source-pill--live {
-  color: var(--text-green);
-  background: var(--green-soft);
-  border-color: color-mix(in srgb, var(--brand-green) 28%, var(--border));
-}
-
 .source-pill__dot {
   width: 8px;
   height: 8px;

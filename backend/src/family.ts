@@ -160,10 +160,11 @@ const MAX_ACTIVE_QUESTS = 6
 
 export function registerFamilyRoutes(
   app: FastifyInstance,
-  { db, auth, now }: {
+  { db, auth, now, pushNewQuest }: {
     db: Db
     auth: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>
     now: () => number
+    pushNewQuest?: (familyId: string, questId: string, title: string) => Promise<void>
   },
 ) {
   const bad = (reply: FastifyReply, error: z.ZodError) =>
@@ -332,7 +333,8 @@ export function registerFamilyRoutes(
     if (!parsed.success) return bad(reply, parsed.error)
     const me = membership(req.deviceId!)
     if (!me) return reply.code(404).send({ error: 'no_family' })
-    if (!templateById.has(parsed.data.templateId)) return reply.code(404).send({ error: 'unknown_template' })
+    const template = templateById.get(parsed.data.templateId)
+    if (!template) return reply.code(404).send({ error: 'unknown_template' })
     const active = db
       .prepare(`SELECT template_id AS templateId FROM family_quests WHERE family_id = ? AND status = 'active'`)
       .all(me.familyId) as { templateId: string }[]
@@ -342,10 +344,16 @@ export function registerFamilyRoutes(
     if (active.length >= MAX_ACTIVE_QUESTS) {
       return reply.code(409).send({ error: 'too_many', reason: 'Сначала завершите текущие квесты.' })
     }
+    const questId = `fq-${randomUUID()}`
     db.prepare(
       `INSERT INTO family_quests (id, family_id, template_id, status, created_by, created_at)
        VALUES (?, ?, ?, 'active', ?, ?)`,
-    ).run(`fq-${randomUUID()}`, me.familyId, parsed.data.templateId, me.role, now())
+    ).run(questId, me.familyId, parsed.data.templateId, me.role, now())
+    if (me.role === 'parent') {
+      void pushNewQuest?.(me.familyId, questId, template.title).catch(() => {
+        req.log.warn('Family quest push failed')
+      })
+    }
     return reply.code(201).send(snapshot(me))
   })
 

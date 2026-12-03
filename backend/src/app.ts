@@ -7,6 +7,7 @@ import { recordAnalyticsEvent, registerAnalyticsRoutes } from './analytics.ts'
 import type { Config } from './config.ts'
 import type { Db } from './db.ts'
 import { registerFamilyRoutes } from './family.ts'
+import { registerFamilyPush } from './familyPush.ts'
 import { distanceM, yakutskDay } from './lib/geo.ts'
 import { SECURITY_HEADERS } from './lib/security.ts'
 import { issueToken, newDeviceId, verifyToken } from './lib/token.ts'
@@ -215,7 +216,7 @@ export function buildApp({ config, db, places, now = Date.now }: {
   })
 
   /* ---- family: shared quests with the adult app ---- */
-  registerFamilyRoutes(app, { db, auth, now })
+  registerFamilyRoutes(app, { db, auth, now, pushNewQuest: registerFamilyPush(app, db, auth) })
 
   /* ---- analytics + admin stats (Улыбка + Улыбка Kids) ---- */
   registerAnalyticsRoutes(app, { config, db, auth, now })
