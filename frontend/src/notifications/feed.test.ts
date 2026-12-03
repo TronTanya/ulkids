@@ -20,7 +20,7 @@ describe('buildNotifications', () => {
       DEFAULT_CATEGORY_PREFS,
       NOW,
     )
-    expect(items[0]).toMatchObject({ kind: 'pet', title: 'Котик проголодался', action: 'pet' })
+    expect(items[0]).toMatchObject({ kind: 'pet', title: 'Сберкот проголодался', action: 'pet' })
   })
 
   it('stays quiet about needs while the pet sleeps', () => {
