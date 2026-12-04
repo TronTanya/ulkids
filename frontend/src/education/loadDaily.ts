@@ -24,7 +24,7 @@ function install(raw: string) {
       throw new Error('Invalid question')
     }
     return {
-      id: `giga-${data.day}-${index}`, kind: 'quiz', title, category, themeId, difficulty,
+      id: `daily-${data.day}-${index}`, kind: 'quiz', title, category, themeId, difficulty,
       situation: q.question, reward: rewardForDifficulty(difficulty),
       options: q.options.map((label: string, i: number) => ({ label, id: String(i) })),
       correctOptionId: String(q.answer),

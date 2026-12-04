@@ -8,7 +8,7 @@ export function todayKey(now = Date.now()): string {
 }
 
 export function pickDailyLessons(now = Date.now()): EducationLesson[] {
-  return EDUCATION_CATALOG.filter(item => item.id.startsWith(`giga-${todayKey(now)}-`))
+  return EDUCATION_CATALOG.filter(item => item.id.startsWith(`daily-${todayKey(now)}-`))
 }
 
 export function getDailyLesson(

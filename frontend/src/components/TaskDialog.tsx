@@ -64,7 +64,7 @@ export function TaskDialog(props: TaskDialogProps) {
       onClose={props.onClose} returnFocusRef={props.returnFocusRef}>
       <div className="task-dialog" role="status">
         {status === 'error' ? <>
-          <p>Вопросы пока недоступны. Проверь интернет или попроси взрослого проверить подключение GigaChat.</p>
+          <p>Вопросы пока недоступны. Проверь интернет и попробуй ещё раз.</p>
           <button type="button" onClick={() => retry(n => n + 1)}>Попробовать ещё раз</button>
         </> : <p>Готовим три вопроса о деньгах…</p>}
       </div>

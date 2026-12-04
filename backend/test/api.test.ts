@@ -197,29 +197,17 @@ describe('progress backup', () => {
   })
 })
 
-it('rejects incomplete sets and shares a validated set across requests', async () => {
-  const { vi } = await import('vitest')
+it('serves a shared static daily quiz without GigaChat', async () => {
   const url = '/api/v1/education/daily'
-  const items = [1, 2, 3].map(n => ({
-    question: 'Вопрос ' + n, options: ['А', 'Б', 'В'], answer: 0, explanation: 'Пример',
-  }))
-  let valid = false
-  const provider = vi.fn(async (address: string) => Response.json(address.endsWith('oauth')
-    ? { access_token: 'test' }
-    : { choices: [{ message: { content: JSON.stringify(valid ? items : []) } }] }))
-  vi.stubEnv('GIGACHAT_AUTH_KEY', 'test')
-  vi.stubGlobal('fetch', provider)
-  try {
-    expect((await app.inject(url)).statusCode).toBe(503)
-    clock += 16000
-    valid = true
-    const [a,b] = await Promise.all([app.inject(url), app.inject(url)])
-    expect(a.json().questions).toHaveLength(3)
-    expect(b.body).toBe(a.body)
-    expect((await app.inject(url)).body).toBe(a.body)
-    expect(provider).toHaveBeenCalledTimes(4)
-  } finally {
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-  }
+  const [a, b] = await Promise.all([app.inject(url), app.inject(url)])
+  expect(a.statusCode).toBe(200)
+  expect(a.json().questions).toHaveLength(3)
+  expect(b.body).toBe(a.body)
+  expect((await app.inject(url)).body).toBe(a.body)
+  const day1 = a.json().day as string
+  clock += 24 * 3600000
+  const later = await app.inject(url)
+  expect(later.statusCode).toBe(200)
+  expect(later.json().day).not.toBe(day1)
+  expect(later.json().questions).toHaveLength(3)
 })

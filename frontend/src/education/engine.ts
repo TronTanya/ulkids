@@ -146,7 +146,7 @@ export function answerQuizLesson(
   now = Date.now(),
 ): EducationAnswerResult {
   const lesson = getLessonById(lessonId)
-  if (!lesson || lesson.kind !== 'quiz' || (lesson.id.startsWith('giga-') && !pickDailyLessons(now).includes(lesson))) {
+  if (!lesson || lesson.kind !== 'quiz' || (lesson.id.startsWith('daily-') && !pickDailyLessons(now).includes(lesson))) {
     return {
       state,
       correct: false,
