@@ -1,7 +1,7 @@
 import type { AdminStats } from './types'
 import { buildDemoStats } from './demo'
 
-/** sessionStorage — токен не переживает закрытие вкладки на общем ПК. */
+/** sessionStorage — пароль сессии не переживает закрытие вкладки на общем ПК. */
 const TOKEN_KEY = 'ulybka.admin.token.v1'
 
 export function getApiBase(): string {
@@ -41,7 +41,7 @@ export async function fetchStats(token: string): Promise<FetchStatsResult> {
       cache: 'no-store',
     })
     if (res.status === 401) {
-      return { ok: false, error: 'Неверный admin-токен' }
+      return { ok: false, error: 'Неверный пароль' }
     }
     if (!res.ok) {
       return { ok: false, error: `Сервер ответил ${res.status}` }
@@ -49,7 +49,7 @@ export async function fetchStats(token: string): Promise<FetchStatsResult> {
     const stats = (await res.json()) as AdminStats
     return { ok: true, stats, source: 'live' }
   } catch {
-    // С токеном не подменяем ответ демо — иначе можно принять ошибку сети за «успех».
+    // С паролем не подменяем ответ демо — иначе можно принять ошибку сети за «успех».
     return { ok: false, error: 'Нет связи с API. Проверьте, что backend запущен.' }
   }
 }

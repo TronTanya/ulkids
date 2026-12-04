@@ -74,7 +74,7 @@ cd backend && npm install && npm run dev          # :8080
 cd admin && npm install && npm run dev           # http://localhost:5175
 ```
 
-Токен входа: `ADMIN_TOKEN` на сервере (в разработке по умолчанию `dev-admin-token`). Подробнее — [`admin/README.md`](admin/README.md).
+Пароль входа: `ADMIN_PASSWORD` (или `ADMIN_TOKEN`) на сервере. В разработке по умолчанию `dev-admin-token`. Подробнее — [`admin/README.md`](admin/README.md).
 
 ## Что делает сервер
 
@@ -119,7 +119,7 @@ cd frontend && npm run typecheck && npm run lint && npm run test:run && npm run 
 
 ## Деплой
 
-Коротко: `cp .env.example .env`, заполнить `SERVER_SECRET` и `ADMIN_TOKEN`, затем `docker compose up -d --build`.
+Коротко: `cp .env.example .env`, заполнить `SERVER_SECRET` и `ADMIN_PASSWORD`, затем `docker compose up -d --build`.
 Подробно, с HTTPS, бэкапами и сборкой Android: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Три вопроса дня

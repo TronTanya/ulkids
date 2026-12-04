@@ -5,7 +5,7 @@ export type Config = {
   databasePath: string
   /** HMAC secret for device tokens. Must be set in production. */
   serverSecret: string
-  /** Token for admin stats API (`X-Admin-Token`). Must be set in production. */
+  /** Admin panel password (`X-Admin-Token` header). Set via ADMIN_PASSWORD or ADMIN_TOKEN. */
   adminToken: string
   /** Allowed browser origins, comma separated; '*' allows any (dev only). */
   corsOrigins: string[]
@@ -21,7 +21,7 @@ export type Config = {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const production = env.NODE_ENV === 'production'
   const secret = (env.SERVER_SECRET ?? '').trim()
-  const adminToken = (env.ADMIN_TOKEN ?? '').trim()
+  const adminToken = (env.ADMIN_PASSWORD ?? env.ADMIN_TOKEN ?? '').trim()
   const corsOrigins = (env.CORS_ORIGINS ?? (production ? '' : '*'))
     .split(',')
     .map((s) => s.trim())
@@ -31,11 +31,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   if (
     production &&
-    (adminToken.length < 16 ||
+    (adminToken.length < 8 ||
       adminToken === 'dev-admin-token' ||
       adminToken.startsWith('dev-admin'))
   ) {
-    throw new Error('ADMIN_TOKEN must be a strong secret (16+ chars, not the dev default)')
+    throw new Error(
+      'ADMIN_PASSWORD (or ADMIN_TOKEN) must be set in production (8+ chars, not the dev default)',
+    )
   }
   if (production && (corsOrigins.length === 0 || corsOrigins.includes('*'))) {
     throw new Error('CORS_ORIGINS must list explicit origins in production (not *)')

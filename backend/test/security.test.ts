@@ -64,7 +64,7 @@ describe('production config guards', () => {
         ADMIN_TOKEN: 'dev-admin-token-please-change',
         CORS_ORIGINS: 'https://admin.example.com',
       }),
-    ).toThrow(/ADMIN_TOKEN/)
+    ).toThrow(/ADMIN_PASSWORD|ADMIN_TOKEN/)
 
     expect(() =>
       loadConfig({
@@ -78,9 +78,10 @@ describe('production config guards', () => {
     const ok = loadConfig({
       NODE_ENV: 'production',
       SERVER_SECRET: 'x'.repeat(32),
-      ADMIN_TOKEN: 'y'.repeat(16),
+      ADMIN_PASSWORD: 'xxXX1234',
       CORS_ORIGINS: 'https://admin.example.com',
     })
+    expect(ok.adminToken).toBe('xxXX1234')
     expect(ok.corsOrigins).toEqual(['https://admin.example.com'])
   })
 })

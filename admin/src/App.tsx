@@ -61,17 +61,17 @@ function Login({
           оплачивали улыбкой (биометрия).
         </p>
         {error ? <p className="error">{error}</p> : null}
-        <label className="login__label" htmlFor="admin-token">
-          Admin-токен
+        <label className="login__label" htmlFor="admin-password">
+          Пароль
         </label>
         <input
-          id="admin-token"
+          id="admin-password"
           className="login__input"
           type="password"
           autoComplete="current-password"
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          placeholder="dev-admin-token"
+          placeholder="Пароль администратора"
         />
         <div className="login__actions">
           <button className="btn btn--primary" type="submit">
@@ -300,8 +300,10 @@ export default function App() {
     const result = await fetchStats(nextToken)
     if (!result.ok) {
       setError(result.error)
-      // Неверный токен — на логин. Сетевой сбой при уже открытой панели — оставляем экран.
-      if (result.error.includes('токен') || !hasStatsRef.current) setAuthed(false)
+      // Неверный пароль — на логин. Сетевой сбой при уже открытой панели — оставляем экран.
+      if (result.error.includes('пароль') || result.error.includes('токен') || !hasStatsRef.current) {
+        setAuthed(false)
+      }
       if (!silent) setLoading(false)
       return
     }

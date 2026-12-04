@@ -12,6 +12,7 @@ cd ../backend && npm install && npm run dev   # http://localhost:8080
 cd ../admin && npm install && npm run dev     # http://localhost:5175
 ```
 
-Токен по умолчанию в разработке: `dev-admin-token` (переменная `ADMIN_TOKEN` на сервере).
+Пароль входа задаётся на сервере: `ADMIN_PASSWORD` (или `ADMIN_TOKEN`).
+В разработке по умолчанию: `dev-admin-token`.
 
 На экране входа можно открыть **«Демо без сервера»** — панель покажет примерные цифры без API.
